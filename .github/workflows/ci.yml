@@ -18,11 +18,11 @@ concurrency:
 
 jobs:
   validate-docs:
-    name: Validar Documentação e Mermaid
+    name: Validar Documentacao e Mermaid
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout do Repositório
+      - name: Checkout do Repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checkout do Repositório
+      - name: Checkout do Repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -54,7 +54,7 @@ jobs:
       - name: Checar Schema e Integridade do Backlog JSON
         run: |
           python3 -c '
-          import json, sys
+          import json
           with open(".github/backlog/hus.json", "r", encoding="utf-8") as f:
               data = json.load(f)
           hus = data.get("hus", [])
@@ -65,74 +65,98 @@ jobs:
           '
 
   backend-check:
-    name: Checar Backend (NestJS / TypeScript)
+    name: Checar e Compilar Backend (NestJS)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout do Repositório
+      - name: Checkout do Repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Verificar se módulo Backend existe
-        id: check-backend
-        run: |
-          if [ -f "backend/package.json" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Módulo backend ainda não inicializado (execução condicional ignorada)."
-          fi
-
       - name: Configurar Node.js
-        if: steps.check-backend.outputs.exists == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
           cache-dependency-path: 'backend/package-lock.json'
 
-      - name: Instalar Dependências, Lint e Testes
-        if: steps.check-backend.outputs.exists == 'true'
+      - name: Instalar Dependencias, Prisma, Lint, Typecheck, Build e Testes
         working-directory: backend
         run: |
           npm ci
-          npm run lint --if-present
+          npx prisma generate
+          npm run lint
           npx tsc --noEmit
-          npm test --if-present
+          npm run build
+          npm test
+
+  frontend-check:
+    name: Checar e Compilar Frontend (React / Vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout do Repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Instalar Dependencias, Lint, Typecheck, Build e Testes
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npx tsc -b --noEmit
+          npm run build
+          npm test
 
   extractor-check:
     name: Checar Extrator PDF (Python)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout do Repositório
+      - name: Checkout do Repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      - name: Verificar se módulo Extrator existe
-        id: check-extractor
-        run: |
-          if [ -f "services/pdf-extractor/requirements.txt" ] || [ -f "services/pdf-extractor/pyproject.toml" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Módulo do extrator Python ainda não inicializado (execução condicional ignorada)."
-          fi
-
       - name: Configurar Python
-        if: steps.check-extractor.outputs.exists == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: 'services/pdf-extractor/requirements*.txt'
 
-      - name: Instalar Dependências, Lint e Testes
-        if: steps.check-extractor.outputs.exists == 'true'
+      - name: Instalar Dependencias, Lint, Validacao e Testes
         working-directory: services/pdf-extractor
         run: |
-          pip install --upgrade pip
-          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
-          pip install ruff pytest
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+          python -m compileall -q app
           ruff check .
-          if [ -d "tests" ]; then pytest; fi
+          pytest -v
+
+  docker-build:
+    name: Validar Build Docker e Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout do Repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validar configuracao do Docker Compose
+        run: |
+          docker compose config -q
+
+      - name: Construir imagens dos servicos
+        run: |
+          docker compose build
