@@ -381,7 +381,6 @@ Projeto_DevOps/
 ├── docs/
 │   ├── adr-001-stack-e-arquitetura.md
 │   ├── adr-002-conteinerizacao-e-pipeline-ci.md
-│   ├── guia-teste-manual.md
 │   ├── Fornecedor_1.pdf            # Amostra tabular com código interno
 │   └── Fornecedor_2.pdf            # Amostra tabular sem código interno
 ├── scripts/
@@ -525,7 +524,6 @@ Pré-requisito: GitHub CLI (`gh`) autenticado com escopo de Projects (`gh auth r
 
 - **Decisão Arquitetural e Stack Tecnológica (ADR 001):** [`docs/adr-001-stack-e-arquitetura.md`](docs/adr-001-stack-e-arquitetura.md)
 - **Conteinerização, Proxy, CI e GitHub Flow (ADR 002):** [`docs/adr-002-conteinerizacao-e-pipeline-ci.md`](docs/adr-002-conteinerizacao-e-pipeline-ci.md)
-- **Guia de Teste Manual (Validação Humana):** [`docs/guia-teste-manual.md`](docs/guia-teste-manual.md)
 - **Índice do Backlog e Issues:** [`.github/backlog/INDEX.md`](.github/backlog/INDEX.md)
 - **Entregável Acadêmico (HUs e Backlog):** [`HU e Backlog.md`](HU%20e%20Backlog.md)
 - **Pipeline de Integração Contínua:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
