@@ -2,6 +2,30 @@
 .serena/
 .worktrees/
 
+# Variaveis de ambiente locais
+.env
+.env.local
+.env.*.local
+
+# Node.js / TypeScript
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
 # Metadados de download (Windows / WSL)
 *:Zone.Identifier
 *.Zone.Identifier

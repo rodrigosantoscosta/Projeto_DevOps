@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ImportStatus {
+  EXTRAIDA
+  EM_CONFERENCIA
+  CONCLUIDA
+  FALHA
+  DUPLICADA
+}
+
+enum ImportItemStatus {
+  PENDENTE
+  VALIDADO
+  IGNORADO
+}
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  code          String   @unique
+  name          String
+  category      String
+  unit          String
+  purchasePrice Decimal  @db.Decimal(12, 2)
+  salePrice     Decimal  @db.Decimal(12, 2)
+  currentStock  Int      @default(0)
+  minStock      Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  importItems ImportItem[]
+  prices      PriceRecord[]
+  mappings    SupplierItemMapping[]
+}
+
+model Supplier {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  document  String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  imports  Import[]
+  prices   PriceRecord[]
+  mappings SupplierItemMapping[]
+}
+
+model SupplierItemMapping {
+  id          Int      @id @default(autoincrement())
+  supplierId  Int
+  supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  productId   Int
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  matchKey    String
+  reference   String?
+  description String?
+  unit        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([supplierId, matchKey])
+  @@index([productId])
+}
+
+model Import {
+  id           Int          @id @default(autoincrement())
+  supplierId   Int
+  supplier     Supplier     @relation(fields: [supplierId], references: [id])
+  fileName     String
+  fileHash     String
+  fileSize     Int
+  status       ImportStatus @default(EXTRAIDA)
+  method       String?
+  pageCount    Int?
+  itemCount    Int          @default(0)
+  errorMessage String?
+  inconsistencies Json?
+  items        ImportItem[]
+  prices       PriceRecord[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([supplierId])
+  @@index([fileHash])
+}
+
+model ImportItem {
+  id          Int              @id @default(autoincrement())
+  importId    Int
+  import      Import           @relation(fields: [importId], references: [id], onDelete: Cascade)
+  productId   Int?
+  product     Product?         @relation(fields: [productId], references: [id])
+  page        Int?
+  rowIndex    Int?
+  rawText     String
+  columns     Json
+  reference   String?
+  description String?
+  unit        String?
+  quantity    Decimal?         @db.Decimal(12, 3)
+  price       Decimal?         @db.Decimal(12, 2)
+  status      ImportItemStatus @default(PENDENTE)
+  notes       Json?
+  priceRecord PriceRecord?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([importId])
+  @@index([productId])
+}
+
+model PriceRecord {
+  id           Int         @id @default(autoincrement())
+  productId    Int
+  product      Product     @relation(fields: [productId], references: [id])
+  supplierId   Int
+  supplier     Supplier    @relation(fields: [supplierId], references: [id])
+  importId     Int
+  import       Import      @relation(fields: [importId], references: [id])
+  importItemId Int?        @unique
+  importItem   ImportItem? @relation(fields: [importItemId], references: [id])
+  reference    String?
+  unit         String
+  price        Decimal     @db.Decimal(12, 2)
+  recordedAt   DateTime    @default(now())
+  createdAt    DateTime    @default(now())
+
+  @@index([productId, supplierId, unit])
+  @@index([importId])
+}
