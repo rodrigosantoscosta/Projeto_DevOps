@@ -97,7 +97,9 @@ scripts/
   sync-backlog.ps1          # Sincronização idempotente com o GitHub Projects
   validate-docs.py          # Validador determinístico de links GFM e sintaxe Mermaid
 .env.example                # Modelo de variáveis de ambiente para reprodução local
+AGENTS.md                   # Guia operacional e regras para agentes no repositório
 docker-compose.yml          # Orquestração completa dos 4 serviços
+sonar-project.properties    # Configuração do SonarQube Cloud (org, projectKey e cobertura)
 HU e Backlog.md             # Entregável acadêmico formal para a UNIESP
 README.md                   # Documentação consolidada do repositório
 ```
@@ -196,10 +198,11 @@ A esteira de integração contínua é definida em [`.github/workflows/ci.yml`](
 
 1. **Validação de Documentação (`validate-docs`):** Executa `scripts/validate-docs.py` para garantir que nenhum link Markdown relativo esteja quebrado, que nenhum caminho absoluto local vaze para o repositório, que a sintaxe dos diagramas Mermaid seja 100% compatível com o GitHub e que a regra Zero Emojis seja respeitada.
 2. **Integridade do Backlog (`validate-backlog`):** Verifica o schema do [`.github/backlog/hus.json`](.github/backlog/hus.json) garantindo a presença dos 3 épicos e 13 HUs.
-3. **Backend (`backend-check`):** Instala dependências via `npm ci`, gera o Prisma Client e executa `lint`, `tsc --noEmit`, `build` e testes Jest.
-4. **Frontend (`frontend-check`):** Instala dependências via `npm ci` e executa `lint`, `tsc -b --noEmit`, `build` (Vite) e testes Vitest.
-5. **Extrator PDF (`extractor-check`):** Instala dependências Python 3.12, valida compilação (`compileall`), roda `ruff` e executa `pytest` contra as amostras reais em `docs/`.
-6. **Containers (`docker-build`):** Valida `docker compose config -q` e executa `docker compose build` garantindo que todas as imagens continuam construindo sem erro.
+3. **Backend (`backend-check`):** Instala dependências via `npm ci`, gera o Prisma Client e executa `lint`, `tsc --noEmit`, `build` e testes Jest com cobertura (`lcov.info`).
+4. **Frontend (`frontend-check`):** Instala dependências via `npm ci` e executa `lint`, `tsc -b --noEmit`, `build` (Vite) e testes Vitest com cobertura (`lcov.info`).
+5. **Extrator PDF (`extractor-check`):** Instala dependências Python 3.12, valida compilação (`compileall`), roda `ruff` e executa `pytest` com cobertura (`coverage.xml`) contra as amostras reais em `docs/`.
+6. **Qualidade de Código (`sonarqube-cloud`):** Baixa os relatórios de cobertura dos três módulos, autentica no SonarQube Cloud via OIDC Secretless (`SonarSource/sonarqube-auth-action`) e executa a análise estática com `SonarSource/sonarqube-scan-action`.
+7. **Containers (`docker-build`):** Valida `docker compose config -q` e executa `docker compose build` garantindo que todas as imagens continuam construindo sem erro.
 
 ---
 
