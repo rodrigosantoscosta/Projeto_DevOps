@@ -39,6 +39,15 @@ button,
   -webkit-touch-callout: none;
 }
 
+.brand svg,
+.card-title svg,
+.nav-link svg,
+.button svg,
+.icon-button svg,
+.badge svg {
+  flex-shrink: 0;
+}
+
 .app-shell {
   min-height: 100vh;
   min-height: 100dvh;

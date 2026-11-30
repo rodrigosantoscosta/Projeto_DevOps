@@ -4,8 +4,11 @@ import {
   ArrowDown,
   ArrowUp,
   Clock,
+  ExternalLink,
   Filter,
   Minus,
+  RotateCcw,
+  Search,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -208,7 +211,7 @@ export function ComparisonsPage() {
         onSubmit={handleFilterSubmit}
       >
         <h2 className="card-title">
-          <Filter size={18} aria-hidden="true" />
+          <Filter size={18} strokeWidth={1.75} aria-hidden="true" />
           Filtros de consulta
         </h2>
 
@@ -266,9 +269,11 @@ export function ComparisonsPage() {
 
         <div className="form-actions">
           <button type="button" className="button button-ghost" onClick={handleResetFilters}>
+            <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
             Limpar filtros
           </button>
           <button type="submit" className="button button-primary">
+            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
             Consultar
           </button>
         </div>
@@ -292,6 +297,7 @@ export function ComparisonsPage() {
                 className="button button-secondary button-small"
                 to={`/importacoes/${comparison.importId}`}
               >
+                <ExternalLink size={14} aria-hidden="true" />
                 Abrir conferencia
               </Link>
             </div>

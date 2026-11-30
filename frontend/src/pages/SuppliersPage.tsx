@@ -74,7 +74,7 @@ function SupplierForm({ supplier, submitting, onSave, onCancel }: SupplierFormPr
           {supplier ? `Editar fornecedor ${supplier.name}` : 'Novo fornecedor'}
         </h2>
         <button type="button" className="icon-button" onClick={onCancel} aria-label="Fechar formulario">
-          <X size={18} aria-hidden="true" />
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
@@ -126,10 +126,11 @@ function SupplierForm({ supplier, submitting, onSave, onCancel }: SupplierFormPr
 
       <div className="form-actions">
         <button type="button" className="button button-ghost" onClick={onCancel}>
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
           Cancelar
         </button>
         <button type="submit" className="button button-primary" disabled={submitting}>
-          <Check size={16} aria-hidden="true" />
+          <Check size={16} strokeWidth={1.75} aria-hidden="true" />
           {submitting ? 'Salvando...' : 'Salvar fornecedor'}
         </button>
       </div>
@@ -252,18 +253,19 @@ export function SuppliersPage() {
             onChange={(event) => setSearchInput(event.target.value)}
           />
           <button type="submit" className="button button-secondary">
-            <Search size={16} aria-hidden="true" />
+            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
             Buscar
           </button>
           {activeSearch ? (
             <button type="button" className="button button-ghost" onClick={clearSearch}>
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
               Limpar
             </button>
           ) : null}
         </form>
 
         <button type="button" className="button button-primary" onClick={openCreateForm}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
           Novo fornecedor
         </button>
       </div>
@@ -318,6 +320,7 @@ export function SuppliersPage() {
                           className="button button-danger button-small"
                           onClick={() => void handleDelete(supplier)}
                         >
+                          <Check size={14} aria-hidden="true" />
                           Confirmar
                         </button>
                         <button
@@ -325,6 +328,7 @@ export function SuppliersPage() {
                           className="button button-ghost button-small"
                           onClick={() => setPendingDelete(null)}
                         >
+                          <X size={14} aria-hidden="true" />
                           Cancelar
                         </button>
                       </div>
