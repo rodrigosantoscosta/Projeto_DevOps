@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileUp, Upload } from 'lucide-react';
+import { ClipboardCheck, FileUp, Upload } from 'lucide-react';
 import { ImportStatus, ImportSummary, importsApi } from '../api/imports';
 import { Supplier, suppliersApi } from '../api/suppliers';
 
@@ -112,7 +112,7 @@ export function ImportsPage() {
 
       <form className="card import-form" aria-label="Envio de PDF" onSubmit={handleUpload} noValidate>
         <h2 className="card-title">
-          <FileUp size={18} aria-hidden="true" />
+          <FileUp size={18} strokeWidth={1.75} aria-hidden="true" />
           Enviar PDF de fornecedor
         </h2>
 
@@ -151,7 +151,7 @@ export function ImportsPage() {
 
         <div className="form-actions">
           <button type="submit" className="button button-primary" disabled={uploading}>
-            <Upload size={16} aria-hidden="true" />
+            <Upload size={16} strokeWidth={1.75} aria-hidden="true" />
             {uploading ? 'Enviando e extraindo...' : 'Enviar PDF'}
           </button>
         </div>
@@ -196,6 +196,7 @@ export function ImportsPage() {
                   <td>{dateFormatter.format(new Date(record.createdAt))}</td>
                   <td>
                     <Link className="button button-secondary button-small" to={`/importacoes/${record.id}`}>
+                      <ClipboardCheck size={14} aria-hidden="true" />
                       Conferir
                     </Link>
                   </td>

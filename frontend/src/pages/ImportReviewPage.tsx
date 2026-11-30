@@ -229,7 +229,7 @@ export function ImportReviewPage() {
     <section aria-labelledby="review-title">
       <div className="toolbar">
         <Link className="button button-secondary" to="/importacoes">
-          <ArrowLeft size={16} aria-hidden="true" />
+          <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
           Voltar para importacoes
         </Link>
 
@@ -328,7 +328,7 @@ export function ImportReviewPage() {
                     disabled={completing}
                     onClick={() => void handleComplete()}
                   >
-                    <CheckCircle2 size={15} aria-hidden="true" />
+                    <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
                     {completing ? 'Concluindo...' : 'Confirmar conclusao'}
                   </button>
                   <button
@@ -337,6 +337,7 @@ export function ImportReviewPage() {
                     disabled={completing}
                     onClick={() => setConfirmingComplete(false)}
                   >
+                    <X size={14} aria-hidden="true" />
                     Cancelar
                   </button>
                 </div>
@@ -347,7 +348,7 @@ export function ImportReviewPage() {
                   disabled={!canComplete || completing}
                   onClick={() => setConfirmingComplete(true)}
                 >
-                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <CheckCircle2 size={16} strokeWidth={1.75} aria-hidden="true" />
                   Concluir importacao
                 </button>
               )}

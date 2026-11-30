@@ -67,7 +67,7 @@ function HomePage() {
       <div className="card-grid">
         <article className="card">
           <h2 className="card-title">
-            <Database size={18} aria-hidden="true" />
+            <Database size={18} strokeWidth={1.75} aria-hidden="true" />
             Saude dos Servicos
           </h2>
           {health ? (
@@ -90,7 +90,7 @@ function HomePage() {
 
         <article className="card">
           <h2 className="card-title">
-            <Package size={18} aria-hidden="true" />
+            <Package size={18} strokeWidth={1.75} aria-hidden="true" />
             Epico 1 - Cadastros
           </h2>
           <p className="card-text">
@@ -100,7 +100,7 @@ function HomePage() {
 
         <article className="card">
           <h2 className="card-title">
-            <FileUp size={18} aria-hidden="true" />
+            <FileUp size={18} strokeWidth={1.75} aria-hidden="true" />
             Epico 2 - Importacao PDF
           </h2>
           <p className="card-text">
@@ -110,7 +110,7 @@ function HomePage() {
 
         <article className="card">
           <h2 className="card-title">
-            <ArrowLeftRight size={18} aria-hidden="true" />
+            <ArrowLeftRight size={18} strokeWidth={1.75} aria-hidden="true" />
             Epico 3 - Comparacoes
           </h2>
           <p className="card-text">
@@ -155,7 +155,7 @@ export function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <Package size={20} aria-hidden="true" />
+            <Package size={20} strokeWidth={1.75} aria-hidden="true" />
             <span>Projeto DevOps</span>
           </div>
 
@@ -169,7 +169,7 @@ export function App() {
                   isActive ? 'nav-link nav-link-active' : 'nav-link'
                 }
               >
-                <Icon size={16} aria-hidden="true" />
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                 <span>{label}</span>
               </NavLink>
             ))}

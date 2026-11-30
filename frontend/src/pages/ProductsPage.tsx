@@ -147,7 +147,7 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
       <div className="card-header">
         <h2 className="card-title">{product ? `Editar produto ${product.code}` : 'Novo produto'}</h2>
         <button type="button" className="icon-button" onClick={onCancel} aria-label="Fechar formulario">
-          <X size={18} aria-hidden="true" />
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
 
@@ -263,10 +263,11 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
 
       <div className="form-actions">
         <button type="button" className="button button-ghost" onClick={onCancel}>
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
           Cancelar
         </button>
         <button type="submit" className="button button-primary" disabled={submitting}>
-          <Check size={16} aria-hidden="true" />
+          <Check size={16} strokeWidth={1.75} aria-hidden="true" />
           {submitting ? 'Salvando...' : 'Salvar produto'}
         </button>
       </div>
@@ -391,18 +392,19 @@ export function ProductsPage() {
             onChange={(event) => setSearchInput(event.target.value)}
           />
           <button type="submit" className="button button-secondary">
-            <Search size={16} aria-hidden="true" />
+            <Search size={16} strokeWidth={1.75} aria-hidden="true" />
             Buscar
           </button>
           {activeSearch ? (
             <button type="button" className="button button-ghost" onClick={clearSearch}>
+              <X size={16} strokeWidth={1.75} aria-hidden="true" />
               Limpar
             </button>
           ) : null}
         </form>
 
         <button type="button" className="button button-primary" onClick={openCreateForm}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
           Novo produto
         </button>
       </div>
@@ -477,6 +479,7 @@ export function ProductsPage() {
                           className="button button-danger button-small"
                           onClick={() => void handleDelete(product)}
                         >
+                          <Check size={14} aria-hidden="true" />
                           Confirmar
                         </button>
                         <button
@@ -484,6 +487,7 @@ export function ProductsPage() {
                           className="button button-ghost button-small"
                           onClick={() => setPendingDelete(null)}
                         >
+                          <X size={14} aria-hidden="true" />
                           Cancelar
                         </button>
                       </div>
