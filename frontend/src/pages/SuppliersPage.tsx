@@ -249,6 +249,7 @@ export function SuppliersPage() {
             id="supplier-search"
             value={searchInput}
             placeholder="Buscar por nome ou documento"
+            enterKeyHint="search"
             onChange={(event) => setSearchInput(event.target.value)}
           />
           <button type="submit" className="button button-secondary">
@@ -290,7 +291,7 @@ export function SuppliersPage() {
             : 'Nenhum fornecedor cadastrado ainda.'}
         </p>
       ) : (
-        <div className="table-wrapper">
+        <div className="table-wrapper table-responsive">
           <table className="data-table">
             <thead>
               <tr>
@@ -303,14 +304,14 @@ export function SuppliersPage() {
             <tbody>
               {suppliers.map((supplier) => (
                 <tr key={supplier.id}>
-                  <td>{supplier.name}</td>
-                  <td>{supplier.document ?? '-'}</td>
-                  <td>
+                  <td data-label="Nome">{supplier.name}</td>
+                  <td data-label="Documento">{supplier.document ?? '-'}</td>
+                  <td data-label="Status">
                     <span className={supplier.active ? 'badge badge-success' : 'badge badge-muted'}>
                       {supplier.active ? 'Ativo' : 'Inativo'}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Acoes" className="cell-actions">
                     {pendingDelete?.id === supplier.id ? (
                       <div className="confirm-actions">
                         <span>Excluir?</span>

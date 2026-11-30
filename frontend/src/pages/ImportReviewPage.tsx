@@ -358,7 +358,7 @@ export function ImportReviewPage() {
           {detail.items.length === 0 ? (
             <p className="empty-state">Nenhum item extraido para conferencia nesta importacao.</p>
           ) : (
-            <div className="table-wrapper">
+            <div className="table-wrapper table-responsive">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -381,8 +381,8 @@ export function ImportReviewPage() {
 
                     return (
                       <tr key={item.id}>
-                        <td>{item.rowIndex ?? item.id}</td>
-                        <td>
+                        <td data-label="#">{item.rowIndex ?? item.id}</td>
+                        <td data-label="Referencia" className="cell-field">
                           <input
                             aria-label={`Referencia do item ${item.id}`}
                             className="table-input table-input-compact"
@@ -393,7 +393,7 @@ export function ImportReviewPage() {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label="Descricao" className="cell-field">
                           <input
                             aria-label={`Descricao do item ${item.id}`}
                             className="table-input table-input-wide"
@@ -404,7 +404,7 @@ export function ImportReviewPage() {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label="Unid." className="cell-field">
                           <input
                             aria-label={`Unidade do item ${item.id}`}
                             className="table-input table-input-compact"
@@ -415,10 +415,11 @@ export function ImportReviewPage() {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label="Qtd." className="cell-field">
                           <input
                             aria-label={`Quantidade do item ${item.id}`}
                             className="table-input table-input-compact"
+                            inputMode="decimal"
                             value={draft.quantity}
                             disabled={rowBusy}
                             onChange={(event) =>
@@ -426,10 +427,11 @@ export function ImportReviewPage() {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label="Preco" className="cell-field">
                           <input
                             aria-label={`Preco do item ${item.id}`}
                             className="table-input table-input-compact"
+                            inputMode="decimal"
                             value={draft.price}
                             disabled={rowBusy}
                             onChange={(event) =>
@@ -437,7 +439,7 @@ export function ImportReviewPage() {
                             }
                           />
                         </td>
-                        <td>
+                        <td data-label="Produto interno" className="cell-field">
                           <select
                             aria-label={`Produto do item ${item.id}`}
                             className="table-select"
@@ -455,7 +457,7 @@ export function ImportReviewPage() {
                             ))}
                           </select>
                         </td>
-                        <td>
+                        <td data-label="Status e observacoes" className="cell-field">
                           <div className="stack-cell">
                             <div className="toolbar-actions">
                               <span className={itemStatusClasses[item.status]}>
@@ -474,7 +476,7 @@ export function ImportReviewPage() {
                             ) : null}
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Acoes" className="cell-actions">
                           <div className="row-actions">
                             <button
                               type="button"

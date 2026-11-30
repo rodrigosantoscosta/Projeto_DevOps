@@ -164,7 +164,7 @@ export function ImportsPage() {
       ) : imports.length === 0 ? (
         <p className="empty-state">Nenhuma importacao registrada ainda.</p>
       ) : (
-        <div className="table-wrapper">
+        <div className="table-wrapper table-responsive">
           <table className="data-table">
             <thead>
               <tr>
@@ -183,18 +183,20 @@ export function ImportsPage() {
             <tbody>
               {imports.map((record) => (
                 <tr key={record.id}>
-                  <td>{record.id}</td>
-                  <td>{record.supplier.name}</td>
-                  <td>{record.fileName}</td>
-                  <td>
+                  <td data-label="#">{record.id}</td>
+                  <td data-label="Fornecedor">{record.supplier.name}</td>
+                  <td data-label="Arquivo">{record.fileName}</td>
+                  <td data-label="Status">
                     <span className={statusClasses[record.status]}>
                       {statusLabels[record.status]}
                     </span>
                   </td>
-                  <td className="numeric">{record.itemCount}</td>
-                  <td>{record.method ?? '-'}</td>
-                  <td>{dateFormatter.format(new Date(record.createdAt))}</td>
-                  <td>
+                  <td data-label="Itens" className="numeric">
+                    {record.itemCount}
+                  </td>
+                  <td data-label="Metodo">{record.method ?? '-'}</td>
+                  <td data-label="Data">{dateFormatter.format(new Date(record.createdAt))}</td>
+                  <td data-label="Acoes" className="cell-actions">
                     <Link className="button button-secondary button-small" to={`/importacoes/${record.id}`}>
                       <ClipboardCheck size={14} aria-hidden="true" />
                       Conferir

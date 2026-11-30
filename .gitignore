@@ -1,6 +1,7 @@
 # Configuracoes locais de ferramentas
 .serena/
 .worktrees/
+AGENTS.md
 
 # Variaveis de ambiente locais
 .env

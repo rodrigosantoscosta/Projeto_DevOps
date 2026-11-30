@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import {
   ArrowLeftRight,
   Building2,
   Database,
   FileUp,
   LayoutDashboard,
+  Menu,
   Package,
+  X,
 } from 'lucide-react';
 import { API_BASE } from './api/client';
 import { ComparisonsPage } from './pages/ComparisonsPage';
@@ -150,21 +152,68 @@ const navItems = [
 ];
 
 export function App() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navToggleRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        navToggleRef.current?.focus();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen]);
+
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand">
-            <Package size={20} strokeWidth={1.75} aria-hidden="true" />
-            <span>Projeto DevOps</span>
+          <div className="topbar-bar">
+            <div className="brand">
+              <Package size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>Projeto DevOps</span>
+            </div>
+
+            <button
+              ref={navToggleRef}
+              type="button"
+              className="icon-button nav-toggle"
+              aria-expanded={menuOpen}
+              aria-controls="primary-nav"
+              aria-label={menuOpen ? 'Fechar menu de navegacao' : 'Abrir menu de navegacao'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? (
+                <X size={20} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
           </div>
 
-          <nav className="nav-links" aria-label="Navegacao principal">
+          <nav
+            id="primary-nav"
+            className={menuOpen ? 'nav-links nav-links-open' : 'nav-links'}
+            aria-label="Navegacao principal"
+          >
             {navItems.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
+                onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
                   isActive ? 'nav-link nav-link-active' : 'nav-link'
                 }
