@@ -331,7 +331,7 @@ export function ComparisonsPage() {
           {comparison.rows.length === 0 ? (
             <p className="empty-state">Nenhum item disponivel para comparacao nesta importacao.</p>
           ) : (
-            <div className="table-wrapper">
+            <div className="table-wrapper table-responsive">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -355,17 +355,25 @@ export function ComparisonsPage() {
                 <tbody>
                   {comparison.rows.map((row) => (
                     <tr key={row.itemId}>
-                      <td>
+                      <td data-label="Produto / Item">
                         {row.product
                           ? `${row.product.code} - ${row.product.name}`
                           : row.description ?? row.reference ?? `Item #${row.itemId}`}
                       </td>
-                      <td>{row.unit ?? '-'}</td>
-                      <td className="numeric">{formatMoney(row.previousPrice)}</td>
-                      <td className="numeric">{formatMoney(row.currentPrice)}</td>
-                      <td className="numeric">{formatMoney(row.absoluteDifference)}</td>
-                      <td className="numeric">{formatPercent(row.percentageChange)}</td>
-                      <td>
+                      <td data-label="Unidade">{row.unit ?? '-'}</td>
+                      <td data-label="Preco anterior" className="numeric">
+                        {formatMoney(row.previousPrice)}
+                      </td>
+                      <td data-label="Preco atual" className="numeric">
+                        {formatMoney(row.currentPrice)}
+                      </td>
+                      <td data-label="Diferenca" className="numeric">
+                        {formatMoney(row.absoluteDifference)}
+                      </td>
+                      <td data-label="Variacao %" className="numeric">
+                        {formatPercent(row.percentageChange)}
+                      </td>
+                      <td data-label="Classificacao">
                         <ClassificationBadge classification={row.classification} />
                       </td>
                     </tr>
@@ -380,7 +388,7 @@ export function ComparisonsPage() {
           Nenhum registro de preco historico encontrado para os filtros aplicados.
         </p>
       ) : (
-        <div className="table-wrapper">
+        <div className="table-wrapper table-responsive">
           <table className="data-table">
             <thead>
               <tr>
@@ -407,20 +415,30 @@ export function ComparisonsPage() {
             <tbody>
               {historyRows.map((row) => (
                 <tr key={row.priceRecordId}>
-                  <td>{dateFormatter.format(new Date(row.recordedAt))}</td>
-                  <td>
-                    <Link to={`/comparacoes?importId=${row.importId}`}>#{row.importId}</Link>
+                  <td data-label="Data">{dateFormatter.format(new Date(row.recordedAt))}</td>
+                  <td data-label="Importacao">
+                    <Link className="table-link" to={`/comparacoes?importId=${row.importId}`}>
+                      #{row.importId}
+                    </Link>
                   </td>
-                  <td>
+                  <td data-label="Produto">
                     {row.product.code} - {row.product.name}
                   </td>
-                  <td>{row.supplier.name}</td>
-                  <td>{row.unit}</td>
-                  <td className="numeric">{formatMoney(row.previousPrice)}</td>
-                  <td className="numeric">{formatMoney(row.price)}</td>
-                  <td className="numeric">{formatMoney(row.absoluteDifference)}</td>
-                  <td className="numeric">{formatPercent(row.percentageChange)}</td>
-                  <td>
+                  <td data-label="Fornecedor">{row.supplier.name}</td>
+                  <td data-label="Unidade">{row.unit}</td>
+                  <td data-label="Preco anterior" className="numeric">
+                    {formatMoney(row.previousPrice)}
+                  </td>
+                  <td data-label="Preco atual" className="numeric">
+                    {formatMoney(row.price)}
+                  </td>
+                  <td data-label="Diferenca" className="numeric">
+                    {formatMoney(row.absoluteDifference)}
+                  </td>
+                  <td data-label="Variacao %" className="numeric">
+                    {formatPercent(row.percentageChange)}
+                  </td>
+                  <td data-label="Classificacao">
                     <ClassificationBadge classification={row.classification} />
                   </td>
                 </tr>
