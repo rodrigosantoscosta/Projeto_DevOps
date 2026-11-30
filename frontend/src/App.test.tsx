@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -79,5 +79,45 @@ describe('App', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('heading', { name: /Pagina nao encontrada/i })).toBeInTheDocument();
+  });
+
+  it('alterna e fecha o menu de navegacao mobile por clique, navegacao e Escape', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => [],
+      }),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const toggleButton = screen.getByRole('button', { name: /Abrir menu de navegacao/i });
+    const nav = screen.getByRole('navigation', { name: /Navegacao principal/i });
+
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    expect(nav).not.toHaveClass('nav-links-open');
+
+    fireEvent.click(toggleButton);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+    expect(toggleButton).toHaveAttribute('aria-label', 'Fechar menu de navegacao');
+    expect(nav).toHaveClass('nav-links-open');
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    expect(nav).not.toHaveClass('nav-links-open');
+
+    fireEvent.click(toggleButton);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('link', { name: /Produtos/i }));
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    expect(nav).not.toHaveClass('nav-links-open');
+    expect(await screen.findByRole('heading', { name: /^Produtos$/i })).toBeInTheDocument();
   });
 });

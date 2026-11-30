@@ -177,6 +177,7 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
           <input
             id="product-purchasePrice"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             value={values.purchasePrice}
@@ -196,6 +197,7 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
           <input
             id="product-salePrice"
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             value={values.salePrice}
@@ -215,6 +217,7 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
           <input
             id="product-currentStock"
             type="number"
+            inputMode="numeric"
             min="0"
             step="1"
             value={values.currentStock}
@@ -234,6 +237,7 @@ function ProductForm({ product, submitting, onSave, onCancel }: ProductFormProps
           <input
             id="product-minStock"
             type="number"
+            inputMode="numeric"
             min="0"
             step="1"
             value={values.minStock}
@@ -388,6 +392,7 @@ export function ProductsPage() {
             id="product-search"
             value={searchInput}
             placeholder="Buscar por codigo ou nome"
+            enterKeyHint="search"
             onChange={(event) => setSearchInput(event.target.value)}
           />
           <button type="submit" className="button button-secondary">
@@ -428,7 +433,7 @@ export function ProductsPage() {
             : 'Nenhum produto cadastrado ainda.'}
         </p>
       ) : (
-        <div className="table-wrapper">
+        <div className="table-wrapper table-responsive">
           <table className="data-table">
             <thead>
               <tr>
@@ -455,20 +460,28 @@ export function ProductsPage() {
             <tbody>
               {products.map((product) => (
                 <tr key={product.id}>
-                  <td>{product.code}</td>
-                  <td>{product.name}</td>
-                  <td>{product.category}</td>
-                  <td>{product.unit}</td>
-                  <td className="numeric">{currencyFormatter.format(Number(product.purchasePrice))}</td>
-                  <td className="numeric">{currencyFormatter.format(Number(product.salePrice))}</td>
-                  <td className="numeric">{product.currentStock}</td>
-                  <td className="numeric">{product.minStock}</td>
-                  <td>
+                  <td data-label="Codigo">{product.code}</td>
+                  <td data-label="Nome">{product.name}</td>
+                  <td data-label="Categoria">{product.category}</td>
+                  <td data-label="Unidade">{product.unit}</td>
+                  <td data-label="Compra" className="numeric">
+                    {currencyFormatter.format(Number(product.purchasePrice))}
+                  </td>
+                  <td data-label="Venda" className="numeric">
+                    {currencyFormatter.format(Number(product.salePrice))}
+                  </td>
+                  <td data-label="Estoque" className="numeric">
+                    {product.currentStock}
+                  </td>
+                  <td data-label="Minimo" className="numeric">
+                    {product.minStock}
+                  </td>
+                  <td data-label="Status">
                     <span className={product.active ? 'badge badge-success' : 'badge badge-muted'}>
                       {product.active ? 'Ativo' : 'Inativo'}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Acoes" className="cell-actions">
                     {pendingDelete?.id === product.id ? (
                       <div className="confirm-actions">
                         <span>Excluir?</span>
