@@ -23,12 +23,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
@@ -42,12 +42,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
@@ -70,12 +70,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: 'npm'
@@ -89,7 +89,15 @@ jobs:
           npm run lint
           npx tsc --noEmit
           npm run build
-          npm test
+          npm run test:cov
+
+      - name: Publicar Cobertura do Backend
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backend-coverage
+          path: backend/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
   frontend-check:
     name: Checar e Compilar Frontend (React / Vite)
@@ -97,12 +105,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: 'npm'
@@ -115,7 +123,15 @@ jobs:
           npm run lint
           npx tsc -b --noEmit
           npm run build
-          npm test
+          npm run test:cov
+
+      - name: Publicar Cobertura do Frontend
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
   extractor-check:
     name: Checar Extrator PDF (Python)
@@ -123,12 +139,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Configurar Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -141,7 +157,99 @@ jobs:
           pip install -r requirements.txt -r requirements-dev.txt
           python -m compileall -q app
           ruff check .
-          pytest -v
+          pytest --cov=app --cov-report=xml:coverage.xml -v
+
+      - name: Publicar Cobertura do Extrator PDF
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: extractor-coverage
+          path: services/pdf-extractor/coverage.xml
+          retention-days: 1
+          if-no-files-found: error
+
+  sonarqube-cloud:
+    name: Analise de Qualidade (SonarQube Cloud)
+    needs: [backend-check, frontend-check, extractor-check]
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout Completo do Repositorio
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configurar Python para Normalizacao de Cobertura
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Baixar Cobertura do Backend
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: backend-coverage
+          path: backend/coverage
+
+      - name: Baixar Cobertura do Frontend
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frontend-coverage
+          path: frontend/coverage
+
+      - name: Baixar Cobertura do Extrator PDF
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: extractor-coverage
+          path: services/pdf-extractor
+
+      - name: Normalizar Caminhos nos Relatorios de Cobertura
+        run: |
+          python3 -c '
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          for prefix in ("backend", "frontend"):
+              lcov = Path(prefix) / "coverage" / "lcov.info"
+              assert lcov.is_file(), f"Relatorio LCOV ausente: {lcov}"
+              lines = []
+              marker = f"/{prefix}/"
+              for line in lcov.read_text(encoding="utf-8").splitlines():
+                  if line.startswith("SF:"):
+                      raw = line[3:].replace("\\", "/")
+                      if marker in raw:
+                          rel = raw.split(marker, 1)[1]
+                          rel = f"{prefix}/{rel}"
+                      else:
+                          stripped = raw.lstrip("./")
+                          rel = stripped if stripped.startswith(f"{prefix}/") else f"{prefix}/{stripped}"
+                      lines.append(f"SF:{rel}")
+                  else:
+                      lines.append(line)
+              lcov.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+          xml_path = Path("services/pdf-extractor/coverage.xml")
+          assert xml_path.is_file(), f"Relatorio XML ausente: {xml_path}"
+          tree = ET.parse(xml_path)
+          root = tree.getroot()
+          for source in root.findall("./sources/source"):
+              source.text = "services/pdf-extractor/app"
+          tree.write(xml_path, encoding="utf-8", xml_declaration=True)
+          '
+
+      - name: Autenticar no SonarQube Cloud via OIDC
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
+        with:
+          export-env: false
+
+      - name: Executar Scan no SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
 
   docker-build:
     name: Validar Build Docker e Compose
@@ -149,7 +257,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout do Repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
