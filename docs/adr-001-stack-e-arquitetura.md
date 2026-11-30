@@ -83,7 +83,30 @@ flowchart TD
 
 ---
 
-## 3. Alternativas Descartadas
+## 3. Aprofundamento das Decisões Arquiteturais
+
+### 3.1 Por que um Microserviço Python em vez de Tudo em TypeScript?
+
+Embora o núcleo da aplicação (`backend/` e `frontend/`) seja integralmente escrito em **TypeScript**, a extração de PDFs foi isolada em um microserviço **Python 3.12 (FastAPI)** pelos seguintes motivos técnicos:
+
+| Critério | TypeScript / Node.js (`pdf-parse`, `pdfjs-dist`) | Python (`pdfplumber` + `PyMuPDF` + `RapidOCR`) |
+| :--- | :--- | :--- |
+| **Parsing tabular e coordenadas** | Exige heurísticas manuais sobre streams de texto e coordenadas; propenso a quebrar quando colunas variam (ex.: `Fornecedor_2.pdf` sem código interno) | `pdfplumber` e `PyMuPDF` oferecem detecção nativa de linhas, bordas, células e bounding boxes |
+| **Fallback OCR em CPU** | Depende de wrappers pesados ou WebAssembly (`tesseract.js`) com menor desempenho em CPU | `RapidOCR` roda sobre `ONNX Runtime` em CPU com baixa pegada de memória e sem exigir `tesseract-ocr` no SO |
+| **Modelo de execução (Event Loop)** | Parsing de PDFs de até 15 MB e inferência OCR são *CPU-bound* e bloqueiam o event loop single-thread do Node.js | Processo dedicado e *stateless* isola picos de CPU/memória sem degradar a latência da API NestJS |
+| **Fronteira de responsabilidades** | Misturaria binários gráficos/nativos com regras de negócio, dificultando builds e testes unitários | Contrato HTTP/JSON simples (`POST /extract`): Python só extrai estrutura; NestJS aplica domínio e persistência |
+
+Em contrapartida, **não** adotamos um monolito exclusivo em Python porque **TypeScript** oferece tipagem estática compartilhada entre `backend` (NestJS) e `frontend` (React), DTOs declarativos e integração direta com o **Prisma ORM** para migrations versionadas no PostgreSQL 16.
+
+### 3.2 Decisões de Domínio no Backend (NestJS + Prisma)
+
+- **Deduplicação por hash SHA-256 (`HU05`):** o upload calcula o hash do PDF no backend antes de persistir a importação, evitando reprocessamento acidental do mesmo arquivo para o mesmo fornecedor.
+- **Mapeamento flexível de colunas (`column-mapper.ts`) + memória de vínculo (`SupplierItemMapping`, `HU04`):** como cada fornecedor usa cabeçalhos e ordens de colunas distintos, o backend normaliza os campos retornados pelo extrator e memoriza associações já confirmadas para reduzir o trabalho manual nas importações seguintes.
+- **Histórico imutável de preços (`PriceRecord`, `HU09`–`HU13`):** a conclusão de uma importação grava registros imutáveis em transação (`POST /api/imports/:id/complete`), permitindo comparar o preço atual com o último preço válido sem sobrescrever cotações passadas.
+
+---
+
+## 4. Alternativas Descartadas
 
 | Alternativa | Motivo do Descarte |
 | :--- | :--- |
@@ -94,14 +117,14 @@ flowchart TD
 
 ---
 
-## 4. Consequências
+## 5. Consequências
 
-### 4.1 Positivas
+### 5.1 Positivas
 - **Velocidade de Execução:** Extração digital em milissegundos sem sobrecarga de inferência neural desnecessária.
 - **Portabilidade no CI:** 100% executável em runners CPU padrão do GitHub Actions sem custos adicionais de runners auto-hospedados com GPU.
 - **Isolamento de Responsabilidades:** O backend NestJS não precisa lidar com bibliotecas de manipulação gráfica ou binários C++ de PDF; comunica-se via contrato JSON padronizado.
 - **Resiliência:** O fallback de OCR garante suporte a documentos escaneados sem quebrar o fluxo de processamento.
 
-### 4.2 Trade-offs e Mitigações
-- **Manutenção de dois ecossistemas (Node.js e Python):** Mitigado pelo uso de Docker Compose e pela natureza restrita e especializada do serviço Python (escopo delimitado à extração).
+### 5.2 Trade-offs e Mitigações
+- **Manutenção de dois ecossistemas (Node.js e Python):** Mitigado pelo uso recomendado do **Docker Compose** (detalhado em [`adr-002-conteinerizacao-e-pipeline-ci.md`](adr-002-conteinerizacao-e-pipeline-ci.md)) e pela natureza restrita e especializada do serviço Python (escopo delimitado à extração).
 - **Consistência de Contratos de API:** O schema de resposta do extrator deve ser rigidamente tipado no NestJS através de DTOs compartilhados ou contratos OpenAPI.
